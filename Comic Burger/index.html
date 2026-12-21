@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comic Burger - Menú Digital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: #F9F4E8; 
+            color: #111111; 
+            margin: 0; 
+            padding: 20px; 
+            padding-bottom: 95px; 
+        }
+        h1 { color: #111111; text-align: center; font-weight: 800; font-size: 28px; margin-bottom: 5px; }
+        h2 { color: #E87A24; text-align: center; font-weight: 700; }
+        .producto { background: #FFFFFF; padding: 18px; margin-bottom: 14px; border-radius: 14px; border: 1px solid #E5DFD3; box-shadow: 0 3px 8px rgba(0,0,0,0.06); }
+        .producto h3 { margin-top: 0; margin-bottom: 6px; font-size: 18px; }
+        .producto p { margin-top: 0; margin-bottom: 12px; font-size: 13px; color: #555; }
+        button { background: #F9F4E8; border: 1px solid #DCD6C8; padding: 12px 18px; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 15px; cursor: pointer; border-radius: 12px; color: #E87A24; box-shadow: 0 3px 6px rgba(0,0,0,0.08); transition: all 0.2s ease; }
+        button:hover { background: #E87A24; color: #FFFFFF; border-color: #E87A24; }
+        .btn-cat { background: #FFFFFF; color: #111111; padding: 10px 16px; border-radius: 10px; border: 1px solid #DCD6C8; font-weight: 600; font-size: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); white-space: nowrap; }
+        .btn-cat:hover { background: #E87A24; color: #FFFFFF; border-color: #E87A24; }
+        input, select { width: 100%; padding: 10px 12px; margin: 5px 0 14px 0; border-radius: 10px; border: 1px solid #DCD6C8; background: #FDFBF7; color: #111111; font-family: 'Poppins', sans-serif; box-sizing: border-box; }
+        .categoria { display: none; }
+        #btn-carrito-flotante { position: fixed; bottom: 20px; right: 20px; background: #E87A24; color: #FFFFFF; border: none; padding: 15px 22px; border-radius: 50px; font-size: 16px; font-weight: 700; box-shadow: 0 6px 18px rgba(232, 122, 36, 0.4); cursor: pointer; z-index: 100; display: none; align-items: center; gap: 8px; }
+        #btn-carrito-flotante:hover { background: #d16817; }
+        #modal-carrito { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.55); z-index: 101; justify-content: center; align-items: flex-end; }
+        .contenido-carrito { background: #FFFFFF; width: 100%; max-width: 500px; max-height: 88vh; overflow-y: auto; padding: 22px; border-radius: 22px 22px 0 0; box-shadow: 0 -5px 25px rgba(0,0,0,0.2); box-sizing: border-box; }
+        .item-carrito-fila { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #F2EFE9; font-size: 14px; }
+        .btn-eliminar { background: #FFEAEA; color: #D93025; border: none; padding: 4px 9px; border-radius: 6px; font-size: 12px; box-shadow: none; }
+        .btn-eliminar:hover { background: #D93025; color: #FFF; }
+
+        /* Video intro con fade y borde suavizado */
+        #pantalla-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+            transition: opacity 0.35s ease;
+        }
+        #pantalla-video video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            -webkit-mask-image: radial-gradient(circle at center, #000 72%, rgba(0, 0, 0, 0.85) 88%, transparent 100%);
+            mask-image: radial-gradient(circle at center, #000 72%, rgba(0, 0, 0, 0.85) 88%, transparent 100%);
+        }
+
+        /* Estilos para desplegable y esquema visual de carnes + cheddar */
+        .burger-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+        .burger-header h3 {
+            margin: 0;
+            font-size: 18px;
+        }
+        .burger-toggle-icon {
+            font-size: 14px;
+            font-weight: 700;
+            color: #E87A24;
+            background: #F9F4E8;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid #DCD6C8;
+        }
+        .burger-cuerpo {
+            display: none;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px dashed #E5DFD3;
+        }
+        .burger-cuerpo.abierta {
+            display: block;
+        }
+        .foto-burger-tamano {
+            display: block;
+            width: 160px;
+            max-width: 100%;
+            height: auto;
+            margin: 0 auto 10px auto;
+            border-radius: 12px;
+            object-fit: contain;
+        }
+        .esquema-armado {
+            background: #FDFBF7;
+            border: 1px solid #E5DFD3;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+        .esquema-titulo {
+            font-size: 12px;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .stack-burger {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            margin: 8px 0;
+        }
+        .fila-cheddar {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .feta-cheddar {
+            width: 34px;
+            height: 8px;
+            background: #FFB81C;
+            border: 1px solid #D99200;
+            border-radius: 3px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+        }
+        .medallon-carne {
+            width: 86px;
+            height: 20px;
+            background: #5C2C16;
+            border: 1px solid #3B1A0B;
+            border-radius: 10px;
+            color: #FFF;
+            font-size: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+        .esquema-texto {
+            font-size: 12px;
+            color: #444;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 0. PANTALLA DE VIDEO PREVIA -->
+    <div id="pantalla-video">
+        <video id="video-intro" autoplay muted playsinline>
+            <source src="intro.mp4" type="video/mp4">
+            Tu navegador no soporta videos.
+        </video>
+        <button onclick="saltarVideo()" style="position: relative; z-index: 2; background: rgba(0,0,0,0.65); color: #FFF; border: 2px solid #E87A24; padding: 12px 24px; border-radius: 30px; font-weight: 700; margin-top: auto; margin-bottom: 40px;">
+            Saltar Video ➔
+        </button>
+    </div>
+
+    <!-- 1. PANTALLA DE BIENVENIDA -->
+    <div id="pantalla-bienvenida" style="text-align: center; padding: 40px 10px;">
+        <img src="img/logo.png" alt="Comic Burger Logo" style="width: 130px; height: 130px; border-radius: 50%; object-fit: cover; margin-bottom: 15px; border: 3px solid #E87A24; box-shadow: 0 4px 12px rgba(0,0,0,0.12);">
+        <h1>Bienvenidos</h1>
+        <p style="margin: 5px 0;">¡Las mejores burgers de Santa Fe, directas a tu puerta!</p>
+        <p style="font-weight: 600; color: #E87A24; margin: 5px 0;">¡Hacé tu pedido!</p>
+        <p style="font-size: 13px; color: #555;">🕒 Abierto de Miércoles a Domingo de 19:00 a 23:30 hs</p>
+        <br>
+        <button onclick="entrarAlMenu()" style="width: 100%; max-width: 350px; font-size: 18px; padding: 15px 30px;">VER MENÚ DIGITAL</button>
+        <br><br>
+        <button onclick="window.open('https://www.instagram.com/comicburger.sf', '_blank')" style="width: 100%; max-width: 350px; font-size: 14px; padding: 12px 20px; background: #FFFFFF; color: #111111;">
+            📸 Seguinos en Instagram
+        </button>
+    </div>
+
+    <!-- 2. SECCIÓN DEL MENÚ -->
+    <div id="seccion-menu" style="display: none;">
+        <h1>🍔 Menú Digital</h1>
+
+        <!-- Barra de categorías deslizable -->
+        <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 15px; justify-content: flex-start;">
+            <button class="btn-cat" onclick="mostrarCategoria('cat-promos')">🔥 Promos</button>
+            <button class="btn-cat" onclick="mostrarCategoria('cat-burgers')">🍔 Burgers</button>
+            <button class="btn-cat" onclick="mostrarCategoria('cat-box')">🍗 Box</button>
+            <button class="btn-cat" onclick="mostrarCategoria('cat-extras')">🍟 Extras</button>
+            <button class="btn-cat" onclick="mostrarCategoria('cat-postres')">🍰 Postres</button>
+            <button class="btn-cat" onclick="mostrarCategoria('cat-bebidas')">🥤 Bebidas</button>
+        </div>
+
+        <!-- CATEGORÍA: PROMOCIONES -->
+        <div id="cat-promos" class="categoria" style="display: block;">
+            <h2>🔥 Promociones</h2>
+            
+            <div class="producto">
+                <h3>2 Asta dobles + 2 gaseosas - $24.000</h3>
+                <p>Incluye 2 Asta dobles con papas + 2 gaseosas 500cc.</p>
+                <button onclick="agregarDirecto('2 Asta dobles + 2 gaseosas', 24000, {carnes: 4, cheddar: 6, panes: 2, gaseosa: 2})">Agregar al Carrito</button>
+            </div>
+
+            <div class="producto">
+                <h3>2 Deku dobles + 2 gaseosas - $24.000</h3>
+                <p>Incluye 2 Deku dobles con papas + 2 gaseosas 500cc.</p>
+                <button onclick="agregarDirecto('2 Deku dobles + 2 gaseosas', 24000, {carnes: 4, cheddar: 6, panes: 2, gaseosa: 2})">Agregar al Carrito</button>
+            </div>
+
+            <div class="producto">
+                <h3>2 Asta dobles + 2 postres - $30.000</h3>
+                <p>Incluye 2 Asta dobles con papas + 2 Chocotortas.</p>
+                <button onclick="agregarDirecto('2 Asta dobles + 2 postres', 30000, {carnes: 4, cheddar: 6, panes: 2, postre: 2})">Agregar al Carrito</button>
+            </div>
+
+            <div class="producto">
+                <h3>2 Deku dobles + 2 postres - $30.000</h3>
+                <p>Incluye 2 Deku dobles con papas + 2 Chocotortas.</p>
+                <button onclick="agregarDirecto('2 Deku dobles + 2 postres', 30000, {carnes: 4, cheddar: 6, panes: 2, postre: 2})">Agregar al Carrito</button>
+            </div>
+
+            <div class="producto">
+                <h3>2 Thorfin triples - $23.000</h3>
+                <p>Incluye 2 Thorfin triples con papas.</p>
+                <button onclick="agregarDirecto('2 Thorfin triples', 23000, {carnes: 6, cheddar: 8, panes: 2})">Agregar al Carrito</button>
+            </div>
+
+            <div class="producto">
+                <h3>2 Deku dobles - $20.000</h3>
+                <p>Incluye 2 Deku dobles con papas.</p>
+                <button onclick="agregarDirecto('2 Deku dobles', 20000, {carnes: 4, cheddar: 6, panes: 2})">Agregar al Carrito</button>
+            </div>
+
+            <div class="producto">
+                <h3>2 Asta dobles - $20.000</h3>
+                <p>Incluye 2 Asta dobles con papas.</p>
+                <button onclick="agregarDirecto('2 Asta dobles', 20000, {carnes: 4, cheddar: 6, panes: 2})">Agregar al Carrito</button>
+            </div>
+
+            <div class="producto">
+                <h3>2 Baki dobles - $19.000</h3>
+                <p>Incluye 2 Baki dobles con papas.</p>
+                <button onclick="agregarDirecto('2 Baki dobles', 19000, {carnes: 4, cheddar: 6, panes: 2})">Agregar al Carrito</button>
+            </div>
+        </div>
+
+        <!-- CATEGORÍA: HAMBURGUESAS -->
+        <div id="cat-burgers" class="categoria">
+            <h2>🍔 Hamburguesas</h2>
+            <p style="text-align:center; font-size:13px; color:#666; margin-top:-6px; margin-bottom:16px;">
+                Tocá una hamburguesa para elegir tamaño y adicionales
+            </p>
+            
+            <!-- LEVI -->
+            <div class="producto">
+                <div class="burger-header" onclick="toggleBurger('cuerpo-levi', 'icono-levi')">
+                    <h3>Levi</h3>
+                    <span id="icono-levi" class="burger-toggle-icon">Elegir ▼</span>
+                </div>
+                <div id="cuerpo-levi" class="burger-cuerpo">
+                    <label>Tamaño:</label>
+                    <select id="tam-levi" onchange="actualizarEsquemaBurger('tam-levi', 'esquema-levi')">
+                        <option value="Simple" data-precio="9000" data-carnes="1" data-cheddar="2">Simple ($9.000)</option>
+                        <option value="Doble" data-precio="10500" data-carnes="2" data-cheddar="3">Doble ($10.500)</option>
+                        <option value="Triple" data-precio="12000" data-carnes="3" data-cheddar="4">Triple ($12.000)</option>
+                    </select>
+                    <div id="esquema-levi" class="esquema-armado"></div>
+                    <label style="font-weight:600; font-size:13px; color:#E87A24;">Adicionales:</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-levi" value="Extra carne" data-precio="2500" data-carnes="1" data-cheddar="1"> Extra carne (+$2.500)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-levi" value="Extra cheddar líquido" data-precio="2000" data-pouch="1"> Extra cheddar líquido (+$2.000)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-levi" value="Extra panceta" data-precio="1500" data-panceta="1"> Extra panceta (+$1.500)</label><br><br>
+                    <button onclick="agregarBurgerCompletaConAdicionales('Levi', 'tam-levi', 'extra-levi')">Agregar al Carrito</button>
+                </div>
+            </div>
+
+            <!-- BIG CÓMIC -->
+            <div class="producto">
+                <div class="burger-header" onclick="toggleBurger('cuerpo-bigcomic', 'icono-bigcomic')">
+                    <h3>Big Cómic</h3>
+                    <span id="icono-bigcomic" class="burger-toggle-icon">Elegir ▼</span>
+                </div>
+                <div id="cuerpo-bigcomic" class="burger-cuerpo">
+                    <label>Tamaño:</label>
+                    <select id="tam-bigcomic" onchange="actualizarEsquemaBurger('tam-bigcomic', 'esquema-bigcomic')">
+                        <option value="Doble" data-precio="10500" data-carnes="2" data-cheddar="3">Doble ($10.500)</option>
+                        <option value="Triple" data-precio="12000" data-carnes="3" data-cheddar="4">Triple ($12.000)</option>
+                    </select>
+                    <div id="esquema-bigcomic" class="esquema-armado"></div>
+                    <label style="font-weight:600; font-size:13px; color:#E87A24;">Adicionales:</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-bigcomic" value="Extra carne" data-precio="2500" data-carnes="1" data-cheddar="1"> Extra carne (+$2.500)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-bigcomic" value="Extra cheddar líquido" data-precio="2000" data-pouch="1"> Extra cheddar líquido (+$2.000)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-bigcomic" value="Extra panceta" data-precio="1500" data-panceta="1"> Extra panceta (+$1.500)</label><br><br>
+                    <button onclick="agregarBurgerCompletaConAdicionales('Big Cómic', 'tam-bigcomic', 'extra-bigcomic')">Agregar al Carrito</button>
+                </div>
+            </div>
+
+            <!-- DEKU VOL. 5 -->
+            <div class="producto">
+                <div class="burger-header" onclick="toggleBurger('cuerpo-dekuvol5', 'icono-dekuvol5')">
+                    <h3>Deku Vol.5 - $17.500</h3>
+                    <span id="icono-dekuvol5" class="burger-toggle-icon">Elegir ▼</span>
+                </div>
+                <div id="cuerpo-dekuvol5" class="burger-cuerpo">
+                    <p>Edición especial.</p>
+                    <label style="font-weight:600; font-size:13px; color:#E87A24;">Adicionales:</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-dekuvol5" value="Extra carne" data-precio="2500" data-carnes="1" data-cheddar="1"> Extra carne (+$2.500)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-dekuvol5" value="Extra cheddar líquido" data-precio="2000" data-pouch="1"> Extra cheddar líquido (+$2.000)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-dekuvol5" value="Extra panceta" data-precio="1500" data-panceta="1"> Extra panceta (+$1.500)</label><br><br>
+                    <button onclick="agregarDirectoConExtras('Deku Vol.5', 17500, {carnes: 3, cheddar: 4, panes: 1}, 'extra-dekuvol5')">Agregar al Carrito</button>
+                </div>
+            </div>
+
+            <!-- BAKI -->
+            <div class="producto">
+                <div class="burger-header" onclick="toggleBurger('cuerpo-baki', 'icono-baki')">
+                    <h3>Baki</h3>
+                    <span id="icono-baki" class="burger-toggle-icon">Elegir ▼</span>
+                </div>
+                <div id="cuerpo-baki" class="burger-cuerpo">
+                    <label>Tamaño:</label>
+                    <select id="tam-baki" onchange="actualizarEsquemaBurger('tam-baki', 'esquema-baki')">
+                        <option value="Simple" data-precio="8500" data-carnes="1" data-cheddar="2">Simple ($8.500)</option>
+                        <option value="Doble" data-precio="10000" data-carnes="2" data-cheddar="3">Doble ($10.000)</option>
+                        <option value="Triple" data-precio="11500" data-carnes="3" data-cheddar="4">Triple ($11.500)</option>
+                    </select>
+                    <div id="esquema-baki" class="esquema-armado"></div>
+                    <label style="font-weight:600; font-size:13px; color:#E87A24;">Adicionales:</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-baki" value="Extra carne" data-precio="2500" data-carnes="1" data-cheddar="1"> Extra carne (+$2.500)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-baki" value="Extra cheddar líquido" data-precio="2000" data-pouch="1"> Extra cheddar líquido (+$2.000)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-baki" value="Extra panceta" data-precio="1500" data-panceta="1"> Extra panceta (+$1.500)</label><br><br>
+                    <button onclick="agregarBurgerCompletaConAdicionales('Baki', 'tam-baki', 'extra-baki')">Agregar al Carrito</button>
+                </div>
+            </div>
+
+            <!-- DEKU -->
+            <div class="producto">
+                <div class="burger-header" onclick="toggleBurger('cuerpo-deku', 'icono-deku')">
+                    <h3>Deku</h3>
+                    <span id="icono-deku" class="burger-toggle-icon">Elegir ▼</span>
+                </div>
+                <div id="cuerpo-deku" class="burger-cuerpo">
+                    <label>Tamaño:</label>
+                    <select id="tam-deku" onchange="actualizarEsquemaBurger('tam-deku', 'esquema-deku')">
+                        <option value="Simple" data-precio="9000" data-carnes="1" data-cheddar="2">Simple ($9.000)</option>
+                        <option value="Doble" data-precio="10500" data-carnes="2" data-cheddar="3">Doble ($10.500)</option>
+                        <option value="Triple" data-precio="12000" data-carnes="3" data-cheddar="4">Triple ($12.000)</option>
+                    </select>
+                    <div id="esquema-deku" class="esquema-armado"></div>
+                    <label style="font-weight:600; font-size:13px; color:#E87A24;">Adicionales:</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-deku" value="Extra carne" data-precio="2500" data-carnes="1" data-cheddar="1"> Extra carne (+$2.500)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-deku" value="Extra cheddar líquido" data-precio="2000" data-pouch="1"> Extra cheddar líquido (+$2.000)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-deku" value="Extra panceta" data-precio="1500" data-panceta="1"> Extra panceta (+$1.500)</label><br><br>
+                    <button onclick="agregarBurgerCompletaConAdicionales('Deku', 'tam-deku', 'extra-deku')">Agregar al Carrito</button>
+                </div>
+            </div>
+
+            <!-- THORFIN -->
+            <div class="producto">
+                <div class="burger-header" onclick="toggleBurger('cuerpo-thorfin', 'icono-thorfin')">
+                    <h3>Thorfin</h3>
+                    <span id="icono-thorfin" class="burger-toggle-icon">Elegir ▼</span>
+                </div>
+                <div id="cuerpo-thorfin" class="burger-cuerpo">
+                    <label>Tamaño:</label>
+                    <select id="tam-thorfin" onchange="actualizarEsquemaBurger('tam-thorfin', 'esquema-thorfin')">
+                        <option value="Simple" data-precio="9000" data-carnes="1" data-cheddar="2">Simple ($9.000)</option>
+                        <option value="Doble" data-precio="10500" data-carnes="2" data-cheddar="3">Doble ($10.500)</option>
+                        <option value="Triple" data-precio="12000" data-carnes="3" data-cheddar="4">Triple ($12.000)</option>
+                    </select>
+                    <div id="esquema-thorfin" class="esquema-armado"></div>
+                    <label style="font-weight:600; font-size:13px; color:#E87A24;">Adicionales:</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-thorfin" value="Extra carne" data-precio="2500" data-carnes="1" data-cheddar="1"> Extra carne (+$2.500)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-thorfin" value="Extra cheddar líquido" data-precio="2000" data-pouch="1"> Extra cheddar líquido (+$2.000)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-thorfin" value="Extra panceta" data-precio="1500" data-panceta="1"> Extra panceta (+$1.500)</label><br><br>
+                    <button onclick="agregarBurgerCompletaConAdicionales('Thorfin', 'tam-thorfin', 'extra-thorfin')">Agregar al Carrito</button>
+                </div>
+            </div>
+
+            <!-- ASTA -->
+            <div class="producto">
+                <div class="burger-header" onclick="toggleBurger('cuerpo-asta', 'icono-asta')">
+                    <h3>Asta</h3>
+                    <span id="icono-asta" class="burger-toggle-icon">Elegir ▼</span>
+                </div>
+                <div id="cuerpo-asta" class="burger-cuerpo">
+                    <label>Tamaño:</label>
+                    <select id="tam-asta" onchange="actualizarEsquemaBurger('tam-asta', 'esquema-asta')">
+                        <option value="Simple" data-precio="9000" data-carnes="1" data-cheddar="2">Simple ($9.000)</option>
+                        <option value="Doble" data-precio="10500" data-carnes="2" data-cheddar="3">Doble ($10.500)</option>
+                        <option value="Triple" data-precio="12000" data-carnes="3" data-cheddar="4">Triple ($12.000)</option>
+                    </select>
+                    <div id="esquema-asta" class="esquema-armado"></div>
+                    <label style="font-weight:600; font-size:13px; color:#E87A24;">Adicionales:</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-asta" value="Extra carne" data-precio="2500" data-carnes="1" data-cheddar="1"> Extra carne (+$2.500)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-asta" value="Extra cheddar líquido" data-precio="2000" data-pouch="1"> Extra cheddar líquido (+$2.000)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-asta" value="Extra panceta" data-precio="1500" data-panceta="1"> Extra panceta (+$1.500)</label><br><br>
+                    <button onclick="agregarBurgerCompletaConAdicionales('Asta', 'tam-asta', 'extra-asta')">Agregar al Carrito</button>
+                </div>
+            </div>
+
+            <!-- CUARTO DE LIBRA -->
+            <div class="producto">
+                <div class="burger-header" onclick="toggleBurger('cuerpo-cuarto', 'icono-cuarto')">
+                    <h3>Cuarto de libra</h3>
+                    <span id="icono-cuarto" class="burger-toggle-icon">Elegir ▼</span>
+                </div>
+                <div id="cuerpo-cuarto" class="burger-cuerpo">
+                    <label>Tamaño:</label>
+                    <select id="tam-cuarto" onchange="actualizarEsquemaBurger('tam-cuarto', 'esquema-cuarto')">
+                        <option value="Simple" data-precio="9000" data-carnes="1" data-cheddar="2">Simple ($9.000)</option>
+                        <option value="Doble" data-precio="10500" data-carnes="2" data-cheddar="3">Doble ($10.500)</option>
+                        <option value="Triple" data-precio="12000" data-carnes="3" data-cheddar="4">Triple ($12.000)</option>
+                    </select>
+                    <div id="esquema-cuarto" class="esquema-armado"></div>
+                    <label style="font-weight:600; font-size:13px; color:#E87A24;">Adicionales:</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-cuarto" value="Extra carne" data-precio="2500" data-carnes="1" data-cheddar="1"> Extra carne (+$2.500)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-cuarto" value="Extra cheddar líquido" data-precio="2000" data-pouch="1"> Extra cheddar líquido (+$2.000)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-cuarto" value="Extra panceta" data-precio="1500" data-panceta="1"> Extra panceta (+$1.500)</label><br><br>
+                    <button onclick="agregarBurgerCompletaConAdicionales('Cuarto de libra', 'tam-cuarto', 'extra-cuarto')">Agregar al Carrito</button>
+                </div>
+            </div>
+
+            <!-- MOTZ -->
+            <div class="producto">
+                <div class="burger-header" onclick="toggleBurger('cuerpo-motz', 'icono-motz')">
+                    <h3>Motz</h3>
+                    <span id="icono-motz" class="burger-toggle-icon">Elegir ▼</span>
+                </div>
+                <div id="cuerpo-motz" class="burger-cuerpo">
+                    <label>Tamaño:</label>
+                    <select id="tam-motz" onchange="actualizarEsquemaBurger('tam-motz', 'esquema-motz')">
+                        <option value="Simple" data-precio="9000" data-carnes="1" data-cheddar="2">Simple ($9.000)</option>
+                        <option value="Doble" data-precio="10500" data-carnes="2" data-cheddar="3">Doble ($10.500)</option>
+                        <option value="Triple" data-precio="12000" data-carnes="3" data-cheddar="4">Triple ($12.000)</option>
+                    </select>
+                    <div id="esquema-motz" class="esquema-armado"></div>
+                    <label style="font-weight:600; font-size:13px; color:#E87A24;">Adicionales:</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-motz" value="Extra carne" data-precio="2500" data-carnes="1" data-cheddar="1"> Extra carne (+$2.500)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-motz" value="Extra cheddar líquido" data-precio="2000" data-pouch="1"> Extra cheddar líquido (+$2.000)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-motz" value="Extra panceta" data-precio="1500" data-panceta="1"> Extra panceta (+$1.500)</label><br><br>
+                    <button onclick="agregarBurgerCompletaConAdicionales('Motz', 'tam-motz', 'extra-motz')">Agregar al Carrito</button>
+                </div>
+            </div>
+
+            <!-- PATTY MELT -->
+            <div class="producto">
+                <div class="burger-header" onclick="toggleBurger('cuerpo-pattymelt', 'icono-pattymelt')">
+                    <h3>Patty Melt (Doble) - $11.500</h3>
+                    <span id="icono-pattymelt" class="burger-toggle-icon">Elegir ▼</span>
+                </div>
+                <div id="cuerpo-pattymelt" class="burger-cuerpo">
+                    <div class="esquema-armado">
+                        <img src="img/burger-doble.png" alt="Patty Melt Doble" class="foto-burger-tamano" onerror="this.style.display='none'">
+                        <div class="esquema-titulo">Armado estándar</div>
+                        <div class="stack-burger">
+                            <div class="fila-cheddar"><span class="feta-cheddar"></span><span class="feta-cheddar"></span></div>
+                            <div class="medallon-carne">CARNE 1</div>
+                            <div class="fila-cheddar"><span class="feta-cheddar"></span></div>
+                            <div class="medallon-carne">CARNE 2</div>
+                        </div>
+                        <div class="esquema-texto">2 carnes • 3 cheddar (2 arriba y 1 en el medio)</div>
+                    </div>
+                    <label style="font-weight:600; font-size:13px; color:#E87A24;">Adicionales:</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-pattymelt" value="Extra carne" data-precio="2500" data-carnes="1" data-cheddar="1"> Extra carne (+$2.500)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-pattymelt" value="Extra cheddar líquido" data-precio="2000" data-pouch="1"> Extra cheddar líquido (+$2.000)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-pattymelt" value="Extra panceta" data-precio="1500" data-panceta="1"> Extra panceta (+$1.500)</label><br><br>
+                    <button onclick="agregarDirectoConExtras('Patty Melt (Doble)', 11500, {carnes: 2, cheddar: 3, panes: 1}, 'extra-pattymelt')">Agregar al Carrito</button>
+                </div>
+            </div>
+
+            <!-- YUNO -->
+            <div class="producto">
+                <div class="burger-header" onclick="toggleBurger('cuerpo-yuno', 'icono-yuno')">
+                    <h3>Yuno</h3>
+                    <span id="icono-yuno" class="burger-toggle-icon">Elegir ▼</span>
+                </div>
+                <div id="cuerpo-yuno" class="burger-cuerpo">
+                    <label>Tamaño:</label>
+                    <select id="tam-yuno" onchange="actualizarEsquemaBurger('tam-yuno', 'esquema-yuno')">
+                        <option value="Simple" data-precio="9000" data-carnes="1" data-cheddar="2">Simple ($9.000)</option>
+                        <option value="Doble" data-precio="10500" data-carnes="2" data-cheddar="3">Doble ($10.500)</option>
+                        <option value="Triple" data-precio="12000" data-carnes="3" data-cheddar="4">Triple ($12.000)</option>
+                    </select>
+                    <div id="esquema-yuno" class="esquema-armado"></div>
+                    <label style="font-weight:600; font-size:13px; color:#E87A24;">Adicionales:</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-yuno" value="Extra carne" data-precio="2500" data-carnes="1" data-cheddar="1"> Extra carne (+$2.500)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-yuno" value="Extra cheddar líquido" data-precio="2000" data-pouch="1"> Extra cheddar líquido (+$2.000)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-yuno" value="Extra panceta" data-precio="1500" data-panceta="1"> Extra panceta (+$1.500)</label><br><br>
+                    <button onclick="agregarBurgerCompletaConAdicionales('Yuno', 'tam-yuno', 'extra-yuno')">Agregar al Carrito</button>
+                </div>
+            </div>
+
+            <!-- MERUEM -->
+            <div class="producto">
+                <div class="burger-header" onclick="toggleBurger('cuerpo-meruem', 'icono-meruem')">
+                    <h3>Meruem</h3>
+                    <span id="icono-meruem" class="burger-toggle-icon">Elegir ▼</span>
+                </div>
+                <div id="cuerpo-meruem" class="burger-cuerpo">
+                    <label>Tamaño:</label>
+                    <select id="tam-meruem" onchange="actualizarEsquemaBurger('tam-meruem', 'esquema-meruem')">
+                        <option value="Simple" data-precio="9000" data-carnes="1" data-cheddar="2">Simple ($9.000)</option>
+                        <option value="Doble" data-precio="10500" data-carnes="2" data-cheddar="3">Doble ($10.500)</option>
+                        <option value="Triple" data-precio="12000" data-carnes="3" data-cheddar="4">Triple ($12.000)</option>
+                    </select>
+                    <div id="esquema-meruem" class="esquema-armado"></div>
+                    <label style="font-weight:600; font-size:13px; color:#E87A24;">Adicionales:</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-meruem" value="Extra carne" data-precio="2500" data-carnes="1" data-cheddar="1"> Extra carne (+$2.500)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-meruem" value="Extra cheddar líquido" data-precio="2000" data-pouch="1"> Extra cheddar líquido (+$2.000)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-meruem" value="Extra panceta" data-precio="1500" data-panceta="1"> Extra panceta (+$1.500)</label><br><br>
+                    <button onclick="agregarBurgerCompletaConAdicionales('Meruem', 'tam-meruem', 'extra-meruem')">Agregar al Carrito</button>
+                </div>
+            </div>
+
+            <!-- MAYO CHIMI -->
+            <div class="producto">
+                <div class="burger-header" onclick="toggleBurger('cuerpo-mayochimi', 'icono-mayochimi')">
+                    <h3>Mayo chimi</h3>
+                    <span id="icono-mayochimi" class="burger-toggle-icon">Elegir ▼</span>
+                </div>
+                <div id="cuerpo-mayochimi" class="burger-cuerpo">
+                    <label>Tamaño:</label>
+                    <select id="tam-mayochimi" onchange="actualizarEsquemaBurger('tam-mayochimi', 'esquema-mayochimi')">
+                        <option value="Simple" data-precio="9000" data-carnes="1" data-cheddar="2">Simple ($9.000)</option>
+                        <option value="Doble" data-precio="10500" data-carnes="2" data-cheddar="3">Doble ($10.500)</option>
+                        <option value="Triple" data-precio="12000" data-carnes="3" data-cheddar="4">Triple ($12.000)</option>
+                    </select>
+                    <div id="esquema-mayochimi" class="esquema-armado"></div>
+                    <label style="font-weight:600; font-size:13px; color:#E87A24;">Adicionales:</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-mayochimi" value="Extra carne" data-precio="2500" data-carnes="1" data-cheddar="1"> Extra carne (+$2.500)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-mayochimi" value="Extra cheddar líquido" data-precio="2000" data-pouch="1"> Extra cheddar líquido (+$2.000)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-mayochimi" value="Extra panceta" data-precio="1500" data-panceta="1"> Extra panceta (+$1.500)</label><br><br>
+                    <button onclick="agregarBurgerCompletaConAdicionales('Mayo chimi', 'tam-mayochimi', 'extra-mayochimi')">Agregar al Carrito</button>
+                </div>
+            </div>
+
+            <!-- ESCANOR (Lleva 3 aros de cebolla) -->
+            <div class="producto">
+                <div class="burger-header" onclick="toggleBurger('cuerpo-escanor', 'icono-escanor')">
+                    <h3>Escanor</h3>
+                    <span id="icono-escanor" class="burger-toggle-icon">Elegir ▼</span>
+                </div>
+                <div id="cuerpo-escanor" class="burger-cuerpo">
+                    <p>Lleva 3 aros de cebolla.</p>
+                    <label>Tamaño:</label>
+                    <select id="tam-escanor" onchange="actualizarEsquemaBurger('tam-escanor', 'esquema-escanor')">
+                        <option value="Simple" data-precio="9000" data-carnes="1" data-cheddar="2" data-aros="3">Simple ($9.000)</option>
+                        <option value="Doble" data-precio="10500" data-carnes="2" data-cheddar="3" data-aros="3">Doble ($10.500)</option>
+                        <option value="Triple" data-precio="12000" data-carnes="3" data-cheddar="4" data-aros="3">Triple ($12.000)</option>
+                    </select>
+                    <div id="esquema-escanor" class="esquema-armado"></div>
+                    <label style="font-weight:600; font-size:13px; color:#E87A24;">Adicionales:</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-escanor" value="Extra carne" data-precio="2500" data-carnes="1" data-cheddar="1"> Extra carne (+$2.500)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-escanor" value="Extra cheddar líquido" data-precio="2000" data-pouch="1"> Extra cheddar líquido (+$2.000)</label><br>
+                    <label style="font-size:13px;"><input type="checkbox" style="width:auto;" class="extra-escanor" value="Extra panceta" data-precio="1500" data-panceta="1"> Extra panceta (+$1.500)</label><br><br>
+                    <button onclick="agregarBurgerCompletaConAdicionales('Escanor', 'tam-escanor', 'extra-escanor')">Agregar al Carrito</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CATEGORÍA: BOX -->
+        <div id="cat-box" class="categoria">
+            <h2>🍗 Box</h2>
+            <div class="producto">
+                <h3>Box de nuggets - $9.000</h3>
+                <p>12 nuggets + 2 pouch de cheddar.</p>
+                <button onclick="agregarDirecto('Box de nuggets', 9000, {nuggets: 12, pouch: 2})">Agregar al Carrito</button>
+            </div>
+            <div class="producto">
+                <h3>Box Onion - $9.000</h3>
+                <p>6 aros de cebolla + 10 nuggets + 2 pouch de cheddar.</p>
+                <button onclick="agregarDirecto('Box Onion', 9000, {aros: 6, nuggets: 10, pouch: 2})">Agregar al Carrito</button>
+            </div>
+        </div>
+
+        <!-- CATEGORÍA: EXTRAS -->
+        <div id="cat-extras" class="categoria">
+            <h2>🍟 Extras</h2>
+            <div class="producto">
+                <h3>Bandeja de papas - $8.000</h3>
+                <button onclick="agregarDirecto('Bandeja de papas', 8000, {bandejaPapas: 1, pouch: 1})">Agregar al Carrito</button>
+            </div>
+            <div class="producto">
+                <h3>Adicional de papas - $1.500</h3>
+                <p>1 porción suelta.</p>
+                <button onclick="agregarDirecto('Adicional de papas', 1500, {bandejaPapas: 1})">Agregar al Carrito</button>
+            </div>
+            <div class="producto">
+                <h3>Dip de cheddar - $2.000</h3>
+                <button onclick="agregarDirecto('Dip de cheddar', 2000, {pouch: 1})">Agregar al Carrito</button>
+            </div>
+            <div class="producto">
+                <h3>Pileta de cheddar - $5.000</h3>
+                <button onclick="agregarDirecto('Pileta de cheddar', 5000, {pouch: 2})">Agregar al Carrito</button>
+            </div>
+        </div>
+
+        <!-- CATEGORÍA: POSTRES -->
+        <div id="cat-postres" class="categoria">
+            <h2>🍰 Postres</h2>
+            <div class="producto">
+                <h3>Chocotorta - $6.000</h3>
+                <button onclick="agregarDirecto('Chocotorta', 6000, {postre: 1})">Agregar al Carrito</button>
+            </div>
+        </div>
+
+        <!-- CATEGORÍA: BEBIDAS -->
+        <div id="cat-bebidas" class="categoria">
+            <h2>🥤 Bebidas</h2>
+            <div class="producto">
+                <h3>Coca Cola 500cc - $2.500</h3>
+                <button onclick="agregarDirecto('Coca Cola 500cc', 2500, {gaseosa: 1})">Agregar al Carrito</button>
+            </div>
+            <div class="producto">
+                <h3>Sprite 500cc - $2.500</h3>
+                <button onclick="agregarDirecto('Sprite 500cc', 2500, {gaseosa: 1})">Agregar al Carrito</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. BOTÓN FLOTANTE DEL CARRITO -->
+    <button id="btn-carrito-flotante" onclick="abrirCarrito()">
+        🛒 Carrito (<span id="contador-carrito">0</span>) • $<span id="precio-flotante">0</span>
+    </button>
+
+    <!-- 4. VENTANA DESPLEGABLE DEL CARRITO Y DATOS DE ENVÍO -->
+    <div id="modal-carrito">
+        <div class="contenido-carrito">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E5DFD3; padding-bottom: 12px;">
+                <h2 style="margin: 0; color: #111111; font-size: 20px;">🛒 Tu Pedido</h2>
+                <button onclick="cerrarCarrito()" style="background: #F9F4E8; border: none; font-size: 18px; color: #111; padding: 6px 12px; box-shadow: none;">✕</button>
+            </div>
+
+            <div id="lista-carrito" style="margin: 12px 0;">
+                <p style="color: #777; font-size: 14px; text-align: center;">Tu carrito está vacío.</p>
+            </div>
+            
+            <div style="background: #F9F4E8; padding: 12px; border-radius: 10px; font-size: 14px; margin-bottom: 15px;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Subtotal productos:</span>
+                    <span>$<span id="subtotal-precio">0</span></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 4px;">
+                    <span>Costo de envío:</span>
+                    <span>$<span id="costo-envio">0</span> (<span id="nombre-zona">Retira o sin zona</span>)</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid #DCD6C8; font-size: 17px; font-weight: 800; color: #E87A24;">
+                    <span>TOTAL A PAGAR:</span>
+                    <span>$<span id="total-precio">0</span></span>
+                </div>
+            </div>
+
+            <h3 style="color: #111111; font-size: 16px; margin-bottom: 10px;">📋 Datos para la entrega</h3>
+            
+            <label style="font-size: 13px; font-weight: 600;">Tu Nombre:</label>
+            <input type="text" id="nombre" placeholder="Ej: Lucas Gómez">
+            
+            <label style="font-size: 13px; font-weight: 600;">Tu Celular / WhatsApp:</label>
+            <input type="tel" id="telefono" placeholder="Ej: 3424123456">
+
+            <label style="font-size: 13px; font-weight: 600;">Tipo de Entrega:</label>
+            <select id="tipo-entrega" onchange="cambiarTipoEntrega()">
+                <option value="envio">Envío a domicilio (Detectar por dirección)</option>
+                <option value="retira">Retiro por el local ($0)</option>
+            </select>
+
+            <div id="bloque-direccion">
+                <label style="font-size: 13px; font-weight: 600;">Dirección exacta (Calle y número):</label>
+                <input type="text" id="direccion" placeholder="Ej: French 3500 o Aristóbulo del Valle 6500" oninput="calcularEnvioPorDireccion()">
+            </div>
+
+            <label style="font-size: 13px; font-weight: 600;">Forma de Pago:</label>
+            <select id="metodo-pago" onchange="mostrarCampoCambio()">
+                <option value="Efectivo">Efectivo</option>
+                <option value="Transferencia">Transferencia</option>
+            </select>
+
+            <div id="bloque-cambio">
+                <label style="font-size: 13px; font-weight: 600;">¿Con cuánto abonás? (Opcional):</label>
+                <input type="text" id="con-cuanto" placeholder="Ej: Pago justo / Con $30.000">
+            </div>
+            
+            <button onclick="enviarPedido()" style="width: 100%; background: #25D366; color: #FFFFFF; border: none; margin-top: 10px; font-size: 16px; padding: 15px;">
+                Enviar Pedido por WhatsApp 📲
+            </button>
+        </div>
+    </div>
+
+<script>
+    let carrito = [];
+    let subtotalGeneral = 0;
+    let costoEnvioActual = 0;
+    let zonaDetectada = "Sin envío";
+    let totalGeneral = 0;
+    let timeoutVideo = null;
+
+    let insumosTotales = {
+        carnes: 0, cheddar: 0, panes: 0, aros: 0, gaseosa: 0, postre: 0, nuggets: 0, bandejaPapas: 0, pouch: 0, panceta: 0
+    };
+
+    const IMAGENES_TAMANO = {
+        "Simple": "img/burger-simple.png",
+        "Doble": "img/burger-doble.png",
+        "Triple": "img/burger-triple.png"
+    };
+
+    const URL_GOOGLE_SHEETS = "https://script.google.com/macros/s/AKfycbwKVG42jcv4M5OgZY-3ndn6xKimd0obdme_KNIx9cnTW29-VE4dJVPO-STsqKYCnETpFw/exec";
+    const TU_WHATSAPP = "5493425928858"; 
+
+    function saltarVideo() {
+        const contenedorVideo = document.getElementById("pantalla-video");
+        const video = document.getElementById("video-intro");
+        if (video) video.pause();
+        if (contenedorVideo) {
+            contenedorVideo.style.opacity = "0";
+            clearTimeout(timeoutVideo);
+            timeoutVideo = setTimeout(() => {
+                contenedorVideo.style.display = "none";
+            }, 350);
+        }
+    }
+
+    function toggleBurger(idCuerpo, idIcono) {
+        const cuerpo = document.getElementById(idCuerpo);
+        const icono = document.getElementById(idIcono);
+        const estaAbierta = cuerpo.classList.contains("abierta");
+
+        if (estaAbierta) {
+            cuerpo.classList.remove("abierta");
+            icono.textContent = "Elegir ▼";
+        } else {
+            cuerpo.classList.add("abierta");
+            icono.textContent = "Cerrar ▲";
+        }
+    }
+
+    function generarHtmlEsquema(tamano) {
+        const imgSrc = IMAGENES_TAMANO[tamano] || IMAGENES_TAMANO["Doble"];
+        const imgHtml = `<img src="${imgSrc}" alt="Burger ${tamano}" class="foto-burger-tamano" onerror="this.style.display='none'">`;
+
+        if (tamano === "Simple") {
+            return `
+                ${imgHtml}
+                <div class="esquema-titulo">Armado Simple</div>
+                <div class="stack-burger">
+                    <div class="fila-cheddar">
+                        <span class="feta-cheddar"></span>
+                        <span class="feta-cheddar"></span>
+                    </div>
+                    <div class="medallon-carne">CARNE 1</div>
+                </div>
+                <div class="esquema-texto">1 carne • 2 cheddar arriba</div>
+            `;
+        }
+
+        if (tamano === "Doble") {
+            return `
+                ${imgHtml}
+                <div class="esquema-titulo">Armado Doble</div>
+                <div class="stack-burger">
+                    <div class="fila-cheddar">
+                        <span class="feta-cheddar"></span>
+                        <span class="feta-cheddar"></span>
+                    </div>
+                    <div class="medallon-carne">CARNE 1</div>
+                    <div class="fila-cheddar">
+                        <span class="feta-cheddar"></span>
+                    </div>
+                    <div class="medallon-carne">CARNE 2</div>
+                </div>
+                <div class="esquema-texto">2 carnes • 3 cheddar (2 arriba y 1 en el medio)</div>
+            `;
+        }
+
+        return `
+            ${imgHtml}
+            <div class="esquema-titulo">Armado Triple</div>
+            <div class="stack-burger">
+                <div class="fila-cheddar">
+                    <span class="feta-cheddar"></span>
+                    <span class="feta-cheddar"></span>
+                </div>
+                <div class="medallon-carne">CARNE 1</div>
+                <div class="fila-cheddar">
+                    <span class="feta-cheddar"></span>
+                </div>
+                <div class="medallon-carne">CARNE 2</div>
+                <div class="fila-cheddar">
+                    <span class="feta-cheddar"></span>
+                </div>
+                <div class="medallon-carne">CARNE 3</div>
+            </div>
+            <div class="esquema-texto">3 carnes • 2 cheddar arriba y 1 en cada carne siguiente</div>
+        `;
+    }
+
+    function actualizarEsquemaBurger(idSelect, idEsquema) {
+        const select = document.getElementById(idSelect);
+        const contenedor = document.getElementById(idEsquema);
+        if (!select || !contenedor) return;
+        contenedor.innerHTML = generarHtmlEsquema(select.value);
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const video = document.getElementById("video-intro");
+        if (video) {
+            video.addEventListener("ended", saltarVideo);
+        }
+
+        mostrarCampoCambio();
+
+        const pares = [
+            ["tam-levi", "esquema-levi"],
+            ["tam-bigcomic", "esquema-bigcomic"],
+            ["tam-baki", "esquema-baki"],
+            ["tam-deku", "esquema-deku"],
+            ["tam-thorfin", "esquema-thorfin"],
+            ["tam-asta", "esquema-asta"],
+            ["tam-cuarto", "esquema-cuarto"],
+            ["tam-motz", "esquema-motz"],
+            ["tam-yuno", "esquema-yuno"],
+            ["tam-meruem", "esquema-meruem"],
+            ["tam-mayochimi", "esquema-mayochimi"],
+            ["tam-escanor", "esquema-escanor"]
+        ];
+        pares.forEach(([idSel, idEsq]) => actualizarEsquemaBurger(idSel, idEsq));
+    });
+
+    function entrarAlMenu() {
+        document.getElementById("pantalla-bienvenida").style.display = "none";
+        document.getElementById("seccion-menu").style.display = "block";
+        document.getElementById("btn-carrito-flotante").style.display = "flex";
+    }
+
+    function mostrarCategoria(idCategoria) {
+        let todas = document.querySelectorAll(".categoria");
+        todas.forEach(cat => cat.style.display = "none");
+        document.getElementById(idCategoria).style.display = "block";
+    }
+
+    function abrirCarrito() {
+        document.getElementById("modal-carrito").style.display = "flex";
+    }
+
+    function cerrarCarrito() {
+        document.getElementById("modal-carrito").style.display = "none";
+    }
+
+    function agregarDirecto(nombre, precio, ins = {}) {
+        carrito.push({
+            nombre,
+            precio,
+            carnes: ins.carnes || 0,
+            cheddar: ins.cheddar || 0,
+            panes: ins.panes || 0,
+            aros: ins.aros || 0,
+            gaseosa: ins.gaseosa || 0,
+            postre: ins.postre || 0,
+            nuggets: ins.nuggets || 0,
+            bandejaPapas: ins.bandejaPapas || 0,
+            pouch: ins.pouch || 0,
+            panceta: ins.panceta || 0
+        });
+        calcularTotales();
+        animarBotonCarrito();
+    }
+
+    function agregarDirectoConExtras(nombreBase, precioBase, insBase, claseExtras) {
+        let precioTotal = precioBase;
+        let carnesTotal = insBase.carnes || 0;
+        let cheddarTotal = insBase.cheddar || 0;
+        let panesTotal = insBase.panes || 1;
+        let arosTotal = insBase.aros || 0;
+        let pouchTotal = insBase.pouch || 0;
+        let pancetaTotal = insBase.panceta || 0;
+
+        let nombreFinal = nombreBase;
+
+        let checkboxes = document.querySelectorAll('.' + claseExtras + ':checked');
+        checkboxes.forEach(chk => {
+            precioTotal += parseInt(chk.getAttribute("data-precio"));
+            nombreFinal += ` + ${chk.value}`;
+            
+            if (chk.getAttribute("data-carnes")) carnesTotal += parseInt(chk.getAttribute("data-carnes"));
+            if (chk.getAttribute("data-cheddar")) cheddarTotal += parseInt(chk.getAttribute("data-cheddar"));
+            if (chk.getAttribute("data-pouch")) pouchTotal += parseInt(chk.getAttribute("data-pouch"));
+            if (chk.getAttribute("data-panceta")) pancetaTotal += parseInt(chk.getAttribute("data-panceta"));
+        });
+
+        carrito.push({
+            nombre: nombreFinal,
+            precio: precioTotal,
+            carnes: carnesTotal,
+            cheddar: cheddarTotal,
+            panes: panesTotal,
+            aros: arosTotal,
+            gaseosa: 0,
+            postre: 0,
+            nuggets: 0,
+            bandejaPapas: 0,
+            pouch: pouchTotal,
+            panceta: pancetaTotal
+        });
+
+        calcularTotales();
+        animarBotonCarrito();
+    }
+
+    function agregarBurgerCompletaConAdicionales(nombreBase, idSelect, claseExtras) {
+        let select = document.getElementById(idSelect);
+        let opcion = select.options[select.selectedIndex];
+
+        let tamano = opcion.value;
+        let precioTotal = parseInt(opcion.getAttribute("data-precio"));
+        let carnesTotal = parseInt(opcion.getAttribute("data-carnes"));
+        let cheddarTotal = parseInt(opcion.getAttribute("data-cheddar"));
+        let arosTotal = opcion.getAttribute("data-aros") ? parseInt(opcion.getAttribute("data-aros")) : 0;
+        let panesTotal = 1;
+        let pouchTotal = 0;
+        let pancetaTotal = 0;
+
+        let nombreFinal = `${nombreBase} (${tamano})`;
+
+        let checkboxes = document.querySelectorAll('.' + claseExtras + ':checked');
+        checkboxes.forEach(chk => {
+            precioTotal += parseInt(chk.getAttribute("data-precio"));
+            nombreFinal += ` + ${chk.value}`;
+            
+            if (chk.getAttribute("data-carnes")) carnesTotal += parseInt(chk.getAttribute("data-carnes"));
+            if (chk.getAttribute("data-cheddar")) cheddarTotal += parseInt(chk.getAttribute("data-cheddar"));
+            if (chk.getAttribute("data-pouch")) pouchTotal += parseInt(chk.getAttribute("data-pouch"));
+            if (chk.getAttribute("data-panceta")) pancetaTotal += parseInt(chk.getAttribute("data-panceta"));
+        });
+
+        carrito.push({
+            nombre: nombreFinal,
+            precio: precioTotal,
+            carnes: carnesTotal,
+            cheddar: cheddarTotal,
+            panes: panesTotal,
+            aros: arosTotal, 
+            gaseosa: 0, 
+            postre: 0, 
+            nuggets: 0, 
+            bandejaPapas: 0, 
+            pouch: pouchTotal,
+            panceta: pancetaTotal
+        });
+
+        calcularTotales();
+        animarBotonCarrito();
+    }
+
+    function eliminarDelCarrito(indice) {
+        carrito.splice(indice, 1);
+        calcularTotales();
+    }
+
+    function cambiarTipoEntrega() {
+        let tipo = document.getElementById("tipo-entrega").value;
+        let bloqueDir = document.getElementById("bloque-direccion");
+        
+        if (tipo === "retira") {
+            bloqueDir.style.display = "none";
+            costoEnvioActual = 0;
+            zonaDetectada = "Retira por el local";
+        } else {
+            bloqueDir.style.display = "block";
+            calcularEnvioPorDireccion();
+        }
+        calcularTotales();
+    }
+
+    function calcularEnvioPorDireccion() {
+        let direccion = document.getElementById("direccion").value
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+
+        if (direccion.trim() === "") {
+            costoEnvioActual = 0;
+            zonaDetectada = "Escribí tu dirección";
+            calcularTotales();
+            return;
+        }
+
+        if (direccion.includes("french") || direccion.includes("aristobulo") || direccion.includes("salvador del carril") || direccion.includes("general paz")) {
+            costoEnvioActual = 2500;
+            zonaDetectada = "Zona Naranja";
+        } else {
+            costoEnvioActual = 2000; 
+            zonaDetectada = "Envío Estándar";
+        }
+
+        calcularTotales();
+    }
+
+    function mostrarCampoCambio() {
+        let pago = document.getElementById("metodo-pago").value;
+        let bloqueCambio = document.getElementById("bloque-cambio");
+        bloqueCambio.style.display = (pago === "Efectivo") ? "block" : "none";
+    }
+
+    function calcularTotales() {
+        let lista = document.getElementById("lista-carrito");
+        lista.innerHTML = "";
+        subtotalGeneral = 0;
+        
+        insumosTotales = {
+            carnes: 0, cheddar: 0, panes: 0, aros: 0, gaseosa: 0, postre: 0, nuggets: 0, bandejaPapas: 0, pouch: 0, panceta: 0
+        };
+
+        if (carrito.length === 0) {
+            lista.innerHTML = '<p style="color: #777; font-size: 14px; text-align: center;">Tu carrito está vacío.</p>';
+        } else {
+            carrito.forEach((item, index) => {
+                subtotalGeneral += item.precio;
+                insumosTotales.carnes += item.carnes;
+                insumosTotales.cheddar += item.cheddar;
+                insumosTotales.panes += item.panes;
+                insumosTotales.aros += item.aros;
+                insumosTotales.gaseosa += item.gaseosa;
+                insumosTotales.postre += item.postre;
+                insumosTotales.nuggets += item.nuggets;
+                insumosTotales.bandejaPapas += item.bandejaPapas;
+                insumosTotales.pouch += item.pouch;
+                insumosTotales.panceta += item.panceta;
+
+                let fila = document.createElement("div");
+                fila.className = "item-carrito-fila";
+                fila.innerHTML = `
+                    <span><strong>${item.nombre}</strong><br><small style="color:#666;">$${item.precio}</small></span>
+                    <button class="btn-eliminar" onclick="eliminarDelCarrito(${index})">✕</button>
+                `;
+                lista.appendChild(fila);
+            });
+        }
+
+        totalGeneral = subtotalGeneral + costoEnvioActual;
+
+        document.getElementById("subtotal-precio").textContent = subtotalGeneral;
+        document.getElementById("costo-envio").textContent = costoEnvioActual;
+        document.getElementById("nombre-zona").textContent = zonaDetectada;
+        document.getElementById("total-precio").textContent = totalGeneral;
+        document.getElementById("contador-carrito").textContent = carrito.length;
+        document.getElementById("precio-flotante").textContent = totalGeneral;
+    }
+
+    function animarBotonCarrito() {
+        let btn = document.getElementById("btn-carrito-flotante");
+        btn.style.transform = "scale(1.08)";
+        setTimeout(() => btn.style.transform = "scale(1)", 200);
+    }
+
+    function enviarPedido() {
+        let nombre = document.getElementById("nombre").value.trim();
+        let telefono = document.getElementById("telefono").value.trim();
+        let tipoEntrega = document.getElementById("tipo-entrega").value;
+        let direccion = document.getElementById("direccion").value.trim();
+        let metodoPago = document.getElementById("metodo-pago").value;
+        let conCuanto = document.getElementById("con-cuanto").value.trim();
+
+        if (carrito.length === 0) {
+            alert("Agregá al menos un producto al carrito antes de enviar.");
+            return;
+        }
+        if (nombre === "" || telefono === "") {
+            alert("Por favor completá tu nombre y celular.");
+            return;
+        }
+        if (tipoEntrega === "envio" && direccion === "") {
+            alert("Por favor escribí tu dirección para el envío.");
+            return;
+        }
+
+        let detalleTexto = carrito.map(i => i.nombre).join(", ");
+        let infoEntrega = (tipoEntrega === "retira") ? "Retira por el local" : `Envío (${zonaDetectada}) - Dir: ${direccion}`;
+
+        let datos = {
+            cliente: nombre,
+            telefono: telefono,
+            entrega: infoEntrega,
+            detalle: detalleTexto,
+            total: totalGeneral,
+            ...insumosTotales
+        };
+
+        fetch(URL_GOOGLE_SHEETS, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(datos)
+        });
+
+        let mensaje = `¡Hola Comic Burger! Soy *${nombre}* (${telefono}).%0A%0A*Mi pedido:*%0A`;
+        carrito.forEach(i => {
+            mensaje += `▪️ ${i.nombre} ($${i.precio})%0A`;
+        });
+        
+        mensaje += `%0A*Entrega:* ${infoEntrega}`;
+        mensaje += `%0A*Pago:* ${metodoPago}`;
+        if (metodoPago === "Efectivo" && conCuanto !== "") {
+            mensaje += ` (${conCuanto})`;
+        }
+
+        mensaje += `%0A%0A*TOTAL A PAGAR: $${totalGeneral}*`;
+
+        window.open(`https://wa.me/${TU_WHATSAPP}?text=${mensaje}`, '_blank');
+        cerrarCarrito();
+    }
+</script>
+
+</body>
+</html>
